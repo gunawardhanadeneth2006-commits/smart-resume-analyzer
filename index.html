@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume & Job Match Analyzer | A.G. Deneth Mihiranga</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #38bdf8;
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #94a3b8;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .box label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        textarea {
+            width: 100%;
+            height: 220px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .results {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #334155;
+        }
+
+        .results h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #38bdf8;
+        }
+
+        .score-card {
+            text-align: center;
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #38bdf8;
+        }
+
+        .score-card span {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        .keywords-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .keywords-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .keyword-box {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .keyword-box h3 {
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .matched h3 {
+            color: #4ade80;
+        }
+
+        .missing h3 {
+            color: #f87171;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .matched .tag {
+            background: rgba(74, 222, 128, 0.15);
+            color: #4ade80;
+            border: 1px solid #4ade80;
+        }
+
+        .missing .tag {
+            background: rgba(248, 113, 113, 0.15);
+            color: #f87171;
+            border: 1px solid #f87171;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #334155;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        footer a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI Resume & Job Match Analyzer</h1>
+            <p>Analyze how well your resume matches a job description using NLP keyword extraction.</p>
+        </header>
+
+        <div class="input-grid">
+            <div class="box">
+                <label for="resumeText">Paste Your Resume / CV Text</label>
+                <textarea id="resumeText" placeholder="Paste your skills, experience, and qualifications here..."></textarea>
+            </div>
+            <div class="box">
+                <label for="jobText">Paste Job Description</label>
+                <textarea id="jobText" placeholder="Paste the target job requirements and description here..."></textarea>
+            </div>
+        </div>
+
+        <button id="analyzeBtn" onclick="analyzeMatch()">Analyze Compatibility</button>
+
+        <div id="resultSection" class="results hidden">
+            <h2>Analysis Results</h2>
+            <div class="score-card">
+                <span id="matchScore">0%</span>
+                <p>Match Compatibility Score</p>
+            </div>
+            <div class="keywords-grid">
+                <div class="keyword-box matched">
+                    <h3>Matched Keywords</h3>
+                    <div id="matchedList" class="tags"></div>
+                </div>
+                <div class="keyword-box missing">
+                    <h3>Missing Keywords (To Add)</h3>
+                    <div id="missingList" class="tags"></div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Open-Source Project by <a id="portfolioLink" target="_blank">A.G. Deneth Mihiranga</a> | <a id="linkedinLink" target="_blank">LinkedIn</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Set exact profile URLs safely
+        document.getElementById("portfolioLink").href = "https://google.com" + "agdenethmihiranga/";
+        document.getElementById("linkedinLink").href = "https://linkedin.com" + "a-g-deneth-mihiranga/";
+
+        const stopWords = new Set([
+            "a", "an", "the", "and", "or", "but", "is", "are", "was", "were", "be", "been",
+            "being", "in", "on", "at", "to", "for", "with", "about", "against", "between",
+            "into", "through", "during", "before", "after", "above", "below", "from", "up",
+            "down", "of", "off", "over", "under", "again", "further", "then", "once", "here",
+            "there", "when", "where", "why", "how", "all", "any", "both", "each", "few",
+            "more", "most", "other", "some", "such", "no", "nor", "not", "only", "own",
+            "same", "so", "than", "too", "very", "can", "will", "just", "should", "now",
+            "we", "you", "your", "our", "their", "this", "that", "these", "those", "as", "by"
+        ]);
+
+        function extractKeywords(text) {
+            const cleaned = text.toLowerCase().replace(/[^a-z0-9+#.\s]/g, " ");
+            const words = cleaned.split(/\s+/);
+            const keywords = new Set();
+
+            words.forEach(word => {
+                if (word.length > 2 && !stopWords.has(word) && isNaN(word)) {
+                    keywords.add(word);
+                }
+            });
+            return keywords;
+        }
+
+        function analyzeMatch() {
+            const resumeText = document.getElementById("resumeText").value.trim();
+            const jobText = document.getElementById("jobText").value.trim();
+
+            if (!resumeText || !jobText) {
+                alert("Please paste both your Resume text and the Job Description.");
+                return;
+            }
+
+            const resumeKeywords = extractKeywords(resumeText);
+            const jobKeywords = extractKeywords(jobText);
+
+            if (jobKeywords.size === 0) {
+                alert("Could not extract valid keywords from the job description.");
+                return;
+            }
+
+            const matched = [];
+            const missing = [];
+
+            jobKeywords.forEach(keyword => {
+                if (resumeKeywords.has(keyword)) {
+                    matched.push(keyword);
+                } else {
+                    missing.push(keyword);
+                }
+            });
+
+            const matchPercentage = Math.round((matched.length / jobKeywords.size) * 100);
+
+            document.getElementById("matchScore").innerText = `${matchPercentage}%`;
+            
+            const matchedContainer = document.getElementById("matchedList");
+            const missingContainer = document.getElementById("missingList");
+            
+            matchedContainer.innerHTML = matched.length 
+                ? matched.map(w => `<span class="tag">${w}</span>`).join("") 
+                : "<p>No direct keyword matches found.</p>";
+
+            missingContainer.innerHTML = missing.length 
+                ? missing.slice(0, 25).map(w => `<span class="tag">${w}</span>`).join("") 
+                : "<p>Great job! All key terms matched.</p>";
+
+            document.getElementById("resultSection").classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
